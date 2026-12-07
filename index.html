@@ -156,6 +156,12 @@ main{max-width:1000px;margin:auto;padding:0 20px}
 .usage tbody th{background:var(--pink-xl);color:#c46a8c;font-weight:700;white-space:nowrap}
 .usage tbody tr:last-child th,.usage tbody tr:last-child td{border-bottom:0}
 .o,.x{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:800;font-size:15px}
+.o,.x{position:relative}
+.o i,.x i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.o i{width:12px;height:12px;border:2.6px solid currentColor;border-radius:50%;box-sizing:border-box}
+.x i{width:12px;height:12px}
+.x i:before,.x i:after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2.6px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
+.x i:after{transform:translate(-50%,-50%) rotate(-45deg)}
 .o{background:var(--pink-l);color:var(--pink-d)}
 .x{background:#f3f0f2;color:#b9adb5}
 .req{font-size:13.5px;font-weight:800;color:var(--rose-d);background:var(--rose-l);padding:3px 9px;border-radius:999px}
@@ -507,7 +513,7 @@ $("priceBody").addEventListener("click",e=>{const c=e.target.closest(".pcard");i
 $("priceBody").addEventListener("keydown",e=>{const c=e.target.closest(".pcard");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickCard(c)}});
 
 /* ---------- usage ---------- */
-const cell=v=>v==="O"?'<span class="o" aria-label="가능">O</span>':v==="X"?'<span class="x" aria-label="불가">X</span>':v==="필수"?'<span class="req">필수</span>':esc(v);
+const cell=v=>v==="O"?'<span class="o" role="img" aria-label="가능"><i></i></span>':v==="X"?'<span class="x" role="img" aria-label="불가"><i></i></span>':v==="필수"?'<span class="req">필수</span>':esc(v);
 $("usageTable").innerHTML='<thead><tr><th scope="col">구분</th>'+USAGE_COLS.map(c=>'<th scope="col">'+esc(c).replace("\n","<br>")+'</th>').join("")+'</tr></thead><tbody>'+USAGE_ROWS.map(r=>'<tr><th scope="row">'+esc(r[0])+'</th>'+r.slice(1).map(v=>'<td>'+cell(v)+'</td>').join("")+'</tr>').join("")+'</tbody>';
 $("usageTableM").innerHTML='<thead><tr><th scope="col">구분</th>'+USAGE_ROWS.map(r=>'<th scope="col">'+esc(r[0])+'</th>').join("")+'</tr></thead><tbody>'+USAGE_COLS.map((c,k)=>'<tr><th scope="row">'+esc(c).replace("\n","<br>")+'</th>'+USAGE_ROWS.map(r=>'<td>'+cell(r[k+1])+'</td>').join("")+'</tr>').join("")+'</tbody>';
 
