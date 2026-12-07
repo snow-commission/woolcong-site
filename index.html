@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Woolcong | Illustration Commission</title>
+<meta name="description" content="Woolcong 일러스트 커미션 · LD / SD 일러스트, 짚톡, 썸네일 샘플과 가격 안내">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='7' width='18' height='18' rx='5' transform='rotate(45 16 16)' fill='%23f28db5'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#fff8fb;--panel:#ffffff;--pink:#f28db5;--pink-d:#d65f8f;--pink-l:#fde6ee;--pink-xl:#fff1f6;--rose:#e9799a;--rose-d:#c24a6e;--rose-l:#fbe1e8;--ink:#3d3346;--muted:#6b6074;--line:#f4d9e4}
 *{box-sizing:border-box}
@@ -77,7 +79,13 @@ main{max-width:1000px;margin:auto;padding:0 20px}
 .gwin-head small{font-size:12px;font-weight:800;letter-spacing:3px;color:#ef9ab9}
 .gwin .tabs{justify-content:center}
 @media(max-width:640px){.gwin{padding:14px 12px 14px;border-radius:18px}.gwin-head small{display:none}}
-.gal-desc:empty{display:none}.gal-desc{text-align:center;color:var(--muted);font-size:15.5px;margin:-2px 0 16px}
+.gal-desc:empty{display:none}
+.grid.pair{columns:auto;display:grid;grid-template-columns:repeat(2,calc((100% - 28px)/3));justify-content:center;gap:14px;align-items:start}
+.grid.pair .card{margin:0}
+.grid.pair .card.wide{grid-column:1/-1}
+.grid.pair .card.tall .ph{aspect-ratio:4/5!important;display:flex;align-items:center;justify-content:center}
+.grid.pair .card.tall .ph img{width:100%;height:100%;object-fit:contain}
+@media(max-width:640px){.grid.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}.gal-desc{text-align:center;color:var(--muted);font-size:15.5px;margin:-2px 0 16px}
 .grid{columns:3 240px;column-gap:14px}
 .grid.cols{columns:auto;display:flex;gap:14px;align-items:flex-start}
 .grid.cols>.col{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -337,7 +345,7 @@ const AUTO_DAYS = 10;              // 며칠마다 1씩 늘릴지
 
 <section class="panel" id="usage"><div class="panel-head"><h2><i>✓</i>사용 범위</h2><small>LICENSE</small></div><div class="panel-body">
  <div class="usage-wrap"><table class="usage" id="usageTable"></table></div><div class="usage-wrap usage-m"><table class="usage" id="usageTableM"></table></div>
- <p class="usage-note">작가 출처 표기는 <b id="creditHandle">@Woolcong0</b> 를 달아 주시면 됩니다!</p>
+ <p class="usage-note">작가 출처 표기는 <b id="creditHandle">@Woolcong0</b> 아이디로 달아 주시면 됩니다!</p>
 </div></section>
 
 <section class="panel" id="apply"><div class="panel-head"><h2><i>✉</i>신청 방법</h2><small>HOW TO APPLY</small></div><div class="panel-body"><div class="apply-grid">
@@ -395,7 +403,7 @@ const PRICES = [
     sections: [ { label: "가격", rows: [["타입 A", 25000], ["타입 B", 15000], ["콩알 타입", 10000]] },
                 { label: "추가금", add: true, rows: [["방송용", 30000], ["상업용", 150000], ["빠른 마감 (3일 이내)", 20000]] } ] },
   { title: "SD 편집 소스", gallery: "source", color: "pink",
-    desc: "편집 소스로 쓰는 SD 일러스트예요! 표정 6개가 한 묶음이고 가격은 고정이에요.",
+    desc: "편집 소스로 쓰는 SD 일러스트예요! 표정 6개 한 묶음 고정 가격이고, 더 원하시면 표정 추가로 신청해 주세요.",
     meta: ["평균 7~10일", "2000px 이상"],
     sections: [ { label: "가격", rows: [["6종 표정 편집 소스", 60000]] },
                 { label: "추가금", add: true, rows: [["표정 추가 (1개당)", 10000], ["빠른 마감 (3일 이내)", 20000]] } ] },
@@ -418,7 +426,7 @@ const USAGE_COLS = ["소장", "SNS 업로드", "스트리밍", "유튜브 이용
 const USAGE_ROWS = [
  ["비상업", "O", "O", "X", "X", "X", "X", "X", "필수", "X"],
  ["방송용", "O", "O", "O", "O", "X", "X", "X", "필수", "X"],
- ["상업용", "O", "O", "O", "O", "O", "O", "O", "-",    "X"]
+ ["상업용", "O", "O", "O", "O", "O", "O", "X", "-",    "X"]
 ];
 
 // 신청 양식: [항목 이름, 안내 문구, 입력 칸 종류, 예시 문구]
@@ -484,8 +492,13 @@ function renderWin(wi){const w=WS[wi],el=$(w.id),g=GBY(w.kind);
  const sub=el.querySelector(".subtabs");if(sub){sub.hidden=w.kind!=="sd";sub.querySelectorAll(".subtab").forEach(b=>b.classList.toggle("active",b.dataset.t===w.sdType))}
  el.querySelector(".gal-desc").textContent=GAL_DESC[w.kind]||"";
  w.view=g.items.filter(it=>w.kind!=="sd"||it.tag===w.sdType);
+ const pair=w.kind==="sd"&&w.sdType!=="B";   // SD 일러스트: 두 칸씩(1 2 / 3 4), 가로로 긴 단체 그림은 맨 위에 넓게
+ const isWide=it=>pair&&w.sdType==="콩알"&&it.w>it.h*1.2,isTall=it=>pair&&it.h>=it.w;
+ if(pair)w.view=w.view.filter(isWide).concat(w.view.filter(it=>!isWide(it)));
  const v=w.view,grid=el.querySelector(".grid");
- fillGrid(grid,v,v.map((it,i)=>'<button class="card" data-i="'+i+'" aria-label="'+esc(it.t)+' 크게 보기"><span class="ph" style="aspect-ratio:'+it.w+'/'+it.h+'"><img src="assets/thumb/'+it.f+'.webp" alt="'+esc(it.t)+'" loading="lazy" width="'+it.w+'" height="'+it.h+'"></span></button>'))}
+ const cards=v.map((it,i)=>'<button class="card'+(isWide(it)?' wide':isTall(it)?' tall':'')+'" data-i="'+i+'" aria-label="'+esc(it.t)+' 크게 보기"><span class="ph" style="aspect-ratio:'+it.w+'/'+it.h+'"><img src="assets/thumb/'+it.f+'.webp" alt="'+esc(it.t)+'" loading="lazy" width="'+it.w+'" height="'+it.h+'"></span></button>');
+ if(pair){GRID_DATA.delete(grid);grid.className="grid pair";grid.innerHTML=cards.join("");return}
+ grid.classList.remove("pair");fillGrid(grid,v,cards)}
 function showGallery(id,type,scroll){const wi=WS.findIndex(w=>w.kinds.includes(id));if(wi<0)return;WS[wi].kind=id;WS[wi].sdType=type||SD_TYPES[0][0];renderWin(wi);if(scroll)goSection(WS[wi].id)}
 $("galWins").addEventListener("click",e=>{const box=e.target.closest(".gwin");if(!box)return;const wi=+box.dataset.w,w=WS[wi];
  const t=e.target.closest(".tab");if(t){w.kind=t.dataset.g;w.sdType=SD_TYPES[0][0];renderWin(wi);return}
