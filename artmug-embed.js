@@ -91,8 +91,9 @@
     // 샘플 안의 작은 탭(LD/SD/썸네일): 샘플 구역에 있을 때만 펼치고, 지금 보는 창을 표시
     var currentSub = '';
     if (current === 'gallery') for (var k = 0; k < order.length; k++) if (order[k].indexOf('sub-') === 0 && base + sections[order[k]] <= mark) currentSub = order[k];
-    var group = document.getElementById('momon-subs');
-    if (group) group.setAttribute('data-open', current === 'gallery' ? '1' : '0');
+    var first = document.querySelector('a[href="#momon-sub-ld"]');
+    var group = document.getElementById('momon-subs') || (first && first.parentNode);   // 아트머그가 id를 지워도 찾을 수 있게
+    if (group) { group.setAttribute('data-momon-subs', ''); group.setAttribute('data-open', current === 'gallery' ? '1' : '0'); }
     for (var i = 0; i < links.length; i++) {
       var a = links[i], name = a.getAttribute('href').slice(7);
       if (name === 'top') continue;
@@ -128,11 +129,11 @@
       'a[href^="#momon-"]:not([href="#momon-top"]):not([data-momon-active]):hover{background:#fff1f6!important;color:#3d3346!important;transform:translateX(-2px)}' +
       'a[href="#momon-top"]:hover{color:#3d3346!important}' +
       'a[href^="#momon-"][data-momon-active]{background:#f28db5!important;color:#ffffff!important}' +
-      '#momon-subs{display:grid;gap:3px;max-height:0;overflow:hidden;opacity:0;margin:0 4px;padding:0 5px;background:#fff1f6;border-radius:12px;transition:max-height .35s ease,opacity .25s,padding .3s,margin .3s}' +
-      '#momon-subs[data-open="1"]{max-height:160px;opacity:1;padding:5px;margin:3px 4px 6px}' +
-      '#momon-subs a{transform:none!important}' +
-      '#momon-subs a:hover{background:#ffffff!important;color:#d65f8f!important}' +
-      '#momon-subs a[data-momon-sub-on]{background:#ffffff!important;color:#d65f8f!important;box-shadow:0 2px 8px rgba(214,95,143,.18)}' +
+      '[data-momon-subs]{display:grid!important;gap:3px;max-height:0!important;overflow:hidden!important;opacity:0!important;margin:0 4px!important;padding:0 5px!important;background:#fff1f6!important;border-radius:12px!important;transition:max-height .35s ease,opacity .25s,padding .3s,margin .3s}' +
+      '[data-momon-subs][data-open="1"]{max-height:160px!important;opacity:1!important;padding:5px!important;margin:3px 4px 6px!important}' +
+      '[data-momon-subs] a{transform:none!important}' +
+      '[data-momon-subs] a:hover{background:#ffffff!important;color:#d65f8f!important}' +
+      '[data-momon-subs] a[data-momon-sub-on]{background:#ffffff!important;color:#d65f8f!important;box-shadow:0 2px 8px rgba(214,95,143,.18)}' +
       '.momon-dock-bottom{top:auto!important;bottom:18px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;max-width:calc(100vw - 24px)!important;display:flex!important;align-items:center;gap:2px;padding:6px!important;border-radius:999px!important;white-space:nowrap;overflow-x:auto}' +
       '.momon-dock-bottom>div{display:none!important}' +
       '.momon-dock-bottom a{display:inline-block!important;margin:0!important;padding:8px 14px!important;border-radius:999px!important}' +
