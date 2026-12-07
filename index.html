@@ -77,8 +77,7 @@ main{max-width:1000px;margin:auto;padding:0 20px}
 .gwin-head small{font-size:12px;font-weight:800;letter-spacing:3px;color:#ef9ab9}
 .gwin .tabs{justify-content:center}
 @media(max-width:640px){.gwin{padding:14px 12px 14px;border-radius:18px}.gwin-head small{display:none}}
-.gal-desc:empty{display:none}
-.gal-desc{text-align:center;color:var(--muted);font-size:15.5px;margin:-2px 0 16px}
+.gal-desc:empty{display:none}.gal-desc{text-align:center;color:var(--muted);font-size:15.5px;margin:-2px 0 16px}
 .grid{columns:3 240px;column-gap:14px}
 .grid.cols{columns:auto;display:flex;gap:14px;align-items:flex-start}
 .grid.cols>.col{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -245,6 +244,11 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2.5px solid va
 .float-nav a{padding:9px 16px;border-radius:11px;font-size:15px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap;transition:background .2s,color .2s}
 .float-nav a:hover{background:var(--pink-xl);color:var(--pink-d)}
 .float-nav a.active{background:var(--pink);color:#fff}
+.float-nav .fn-sub{display:grid;gap:3px;max-height:0;overflow:hidden;opacity:0;margin:0 2px;padding:0 5px;background:var(--pink-xl);border-radius:12px;transition:max-height .35s ease,opacity .25s,padding .3s,margin .3s}
+.float-nav .fn-sub.open{max-height:160px;opacity:1;padding:5px;margin:2px 2px 4px}
+.float-nav a.sub{padding:6px 10px;font-size:13.5px;border-radius:8px}
+.float-nav a.sub:hover,.float-nav a.sub.on{background:#fff;color:var(--pink-d)}
+.float-nav a.sub.on{box-shadow:0 2px 8px #d65f8f2e}
 .float-nav .to-top{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 11px 11px;font-size:13px}
 }
 
@@ -281,11 +285,13 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2.5px solid va
 html[data-embed] header,html[data-embed] .float-nav{display:none!important}
 html[data-embed]{scroll-padding-top:0}
 html[data-embed] .hero{padding-top:44px}
+
+@media(max-width:640px){.gwin .tabs{gap:2px;padding:4px}.gwin .tab{flex:1 1 0;padding:8px 4px;font-size:13.5px;white-space:nowrap;min-width:0}.gwin .tab em{display:none}}
 </style>
 <script>(()=>{const q=new URLSearchParams(location.search),e=q.get("embed");if(e)document.documentElement.dataset.embed=e})();</script>
 </head><body>
 <header><nav><a class="logo" href="#">Wool<span class="nm-pk">cong</span></a><div class="nav-links"><a href="#gallery">샘플</a><a href="#pricing">가격</a><a href="#usage">사용 범위</a><a href="#apply">신청 방법</a><a href="#notice">주의사항</a></div></nav></header>
-<nav class="float-nav" aria-label="섹션 바로가기"><a href="#gallery">샘플</a><a href="#pricing">가격</a><a href="#usage">사용 범위</a><a href="#apply">신청 방법</a><a href="#notice">주의사항</a><a class="to-top" href="#">↑ 맨 위로</a></nav>
+<nav class="float-nav" aria-label="섹션 바로가기"><a href="#gallery">샘플</a><div class="fn-sub"><a class="sub" href="#sub-ld">LD</a><a class="sub" href="#sub-sd">SD</a><a class="sub" href="#sub-th">썸네일</a></div><a href="#pricing">가격</a><a href="#usage">사용 범위</a><a href="#apply">신청 방법</a><a href="#notice">주의사항</a><a class="to-top" href="#">↑ 맨 위로</a></nav>
 <main>
 <div class="hero" id="intro">
  <div class="eyebrow">ILLUSTRATION COMMISSION</div>
@@ -462,7 +468,7 @@ function fillGrid(grid,v,html){GRID_DATA.set(grid,{v,html,n:colCount()});
  grid.classList.toggle("even",even);grid.classList.toggle("cols",!even);
  if(even){grid.innerHTML=html.join("");return}
  const n=colCount(),cols=Array.from({length:n},()=>[]),hs=new Array(n).fill(0);
- v.forEach((it,i)=>{let k=0;for(let j=1;j<n;j++)if(hs[j]<hs[k]-0.02)k=j;cols[k].push(html[i]);hs[k]+=it.h/it.w+.17});
+ v.forEach((it,i)=>{let k=0;for(let j=1;j<n;j++)if(hs[j]<hs[k]-0.02)k=j;cols[k].push(html[i]);hs[k]+=it.h/it.w+.02});
  grid.innerHTML=cols.map(c=>'<div class="col">'+c.join("")+'</div>').join("")}
 addEventListener("resize",()=>{GRID_DATA.forEach((d,g)=>{if(d.n!==colCount())fillGrid(g,d.v,d.html)})});
 const GBY=id=>GALLERY.find(x=>x.id===id);
@@ -479,7 +485,7 @@ function renderWin(wi){const w=WS[wi],el=$(w.id),g=GBY(w.kind);
  el.querySelector(".gal-desc").textContent=GAL_DESC[w.kind]||"";
  w.view=g.items.filter(it=>w.kind!=="sd"||it.tag===w.sdType);
  const v=w.view,grid=el.querySelector(".grid");
- fillGrid(grid,v,v.map((it,i)=>'<button class="card" data-i="'+i+'" aria-label="'+esc(it.t)+' 크게 보기"><span class="ph" style="aspect-ratio:'+it.w+'/'+it.h+'"><img src="assets/thumb/'+it.f+'.webp" alt="'+esc(it.t)+'" loading="lazy" width="'+it.w+'" height="'+it.h+'"></span><figcaption><span>'+esc(it.t)+'</span>'+(it.tag&&tagName[it.tag]?'<em>'+tagName[it.tag]+'</em>':'')+'</figcaption></button>'))}
+ fillGrid(grid,v,v.map((it,i)=>'<button class="card" data-i="'+i+'" aria-label="'+esc(it.t)+' 크게 보기"><span class="ph" style="aspect-ratio:'+it.w+'/'+it.h+'"><img src="assets/thumb/'+it.f+'.webp" alt="'+esc(it.t)+'" loading="lazy" width="'+it.w+'" height="'+it.h+'"></span></button>'))}
 function showGallery(id,type,scroll){const wi=WS.findIndex(w=>w.kinds.includes(id));if(wi<0)return;WS[wi].kind=id;WS[wi].sdType=type||SD_TYPES[0][0];renderWin(wi);if(scroll)goSection(WS[wi].id)}
 $("galWins").addEventListener("click",e=>{const box=e.target.closest(".gwin");if(!box)return;const wi=+box.dataset.w,w=WS[wi];
  const t=e.target.closest(".tab");if(t){w.kind=t.dataset.g;w.sdType=SD_TYPES[0][0];renderWin(wi);return}
@@ -548,8 +554,12 @@ $("resetForm").addEventListener("click",()=>{document.querySelectorAll("#formLis
 function goSection(id){if(document.documentElement.dataset.embed&&window.parent!==window){parent.postMessage({channel:"momon-embed",type:"goto",section:id},"*")}else{$(id).scrollIntoView({behavior:"smooth",block:"start"})}}
 
 /* ---------- floating nav highlight (direct visit) ---------- */
-(()=>{const links=[...document.querySelectorAll('.float-nav a[href^="#"]:not(.to-top)')],secs=links.map(a=>document.querySelector(a.getAttribute("href")));
-function spy(){let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=innerHeight*0.4)cur=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs.length-1;links.forEach((a,i)=>a.classList.toggle("active",i===cur))}
+(()=>{const links=[...document.querySelectorAll('.float-nav a[href^="#"]:not(.to-top):not(.sub)')],secs=links.map(a=>document.querySelector(a.getAttribute("href")));
+const subs=[...document.querySelectorAll('.float-nav a.sub')],grp=document.querySelector('.float-nav .fn-sub');
+grp.addEventListener("click",e=>{const a=e.target.closest("a.sub");if(!a)return;e.preventDefault();goSection(a.getAttribute("href").slice(1))});
+function spy(){let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=innerHeight*0.4)cur=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs.length-1;links.forEach((a,i)=>a.classList.toggle("active",i===cur));
+ const inGal=links[cur]&&links[cur].getAttribute("href")==="#gallery";grp.classList.toggle("open",inGal);
+ let k=0;subs.forEach((a,i)=>{const w=document.querySelector(a.getAttribute("href"));if(w&&w.getBoundingClientRect().top<=innerHeight*0.4)k=i});subs.forEach((a,i)=>a.classList.toggle("on",inGal&&i===k))}
 addEventListener("scroll",spy,{passive:true});addEventListener("resize",spy);spy()})();
 </script>
 <script>(()=>{if(!SHOW_COUNTS)return;document.getElementById("stats").hidden=false;
