@@ -163,7 +163,9 @@ main{max-width:1000px;margin:auto;padding:0 20px}
 .usage tbody th{background:var(--pink-xl);color:#c46a8c;font-weight:700;white-space:nowrap}
 .usage tbody tr:last-child th,.usage tbody tr:last-child td{border-bottom:0}
 .o,.x{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:800;font-size:15px}
-.o,.x{position:relative}
+.o,.x{position:relative;display:grid;margin:0 auto}
+.usage td{vertical-align:middle}
+.req{display:block;width:fit-content;margin:0 auto;line-height:1.35}
 .o i,.x i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .o i{width:12px;height:12px;border:2.6px solid currentColor;border-radius:50%;box-sizing:border-box}
 .x i{width:12px;height:12px}
@@ -571,7 +573,7 @@ function goSection(id){if(document.documentElement.dataset.embed&&window.parent!
 const subs=[...document.querySelectorAll('.float-nav a.sub')],grp=document.querySelector('.float-nav .fn-sub');
 grp.addEventListener("click",e=>{const a=e.target.closest("a.sub");if(!a)return;e.preventDefault();goSection(a.getAttribute("href").slice(1))});
 function spy(){let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=innerHeight*0.4)cur=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs.length-1;links.forEach((a,i)=>a.classList.toggle("active",i===cur));
- const inGal=links[cur]&&links[cur].getAttribute("href")==="#gallery";grp.classList.toggle("open",inGal);
+ const inGal=!!(links[cur]&&links[cur].getAttribute("href")==="#gallery");grp.classList.toggle("open",inGal);
  let k=0;subs.forEach((a,i)=>{const w=document.querySelector(a.getAttribute("href"));if(w&&w.getBoundingClientRect().top<=innerHeight*0.4)k=i});subs.forEach((a,i)=>a.classList.toggle("on",inGal&&i===k))}
 addEventListener("scroll",spy,{passive:true});addEventListener("resize",spy);spy()})();
 </script>
