@@ -310,6 +310,7 @@ html[data-embed]{scroll-padding-top:0}
 html[data-embed] .hero{padding-top:44px}
 
 @media(max-width:640px){.gwin .tabs{gap:2px;padding:4px}.gwin .tab{flex:1 1 0;padding:8px 4px;font-size:13.5px;white-space:nowrap;min-width:0}.gwin .tab em{display:none}}
+html[data-preview] .float-nav{display:none!important}
 </style>
 <script>(()=>{const q=new URLSearchParams(location.search),e=q.get("embed");if(e)document.documentElement.dataset.embed=e})();</script>
 </head><body>
@@ -535,7 +536,7 @@ function renderWin(wi){const w=WS[wi],el=$(w.id),g=GBY(w.kind);
  const isWide=it=>pair&&w.sdType==="콩알"&&it.w>it.h*1.2,isTall=it=>pair&&it.h>=it.w;
  if(pair)w.view=w.view.filter(isWide).concat(w.view.filter(it=>!isWide(it)));
  const v=w.view,grid=el.querySelector(".grid");
- const cards=v.map((it,i)=>'<button class="card'+(isWide(it)?' wide':isTall(it)?' tall':'')+'" data-i="'+i+'" aria-label="'+esc(it.t)+' 크게 보기"><span class="ph" style="aspect-ratio:'+it.w+'/'+it.h+'"><img src="assets/thumb/'+it.f+'.'+(it.ext||'webp')+'" alt="'+esc(it.t)+'" loading="lazy" width="'+it.w+'" height="'+it.h+'"></span></button>');
+ const cards=v.map((it,i)=>'<button class="card'+(isWide(it)?' wide':isTall(it)?' tall':'')+'" data-i="'+i+'" aria-label="'+esc(it.t)+' 크게 보기"><span class="ph" style="aspect-ratio:'+it.w+'/'+it.h+'"><img src="'+(it.src||'assets/thumb/'+it.f+'.'+(it.ext||'webp'))+'" alt="'+esc(it.t)+'" loading="lazy" width="'+it.w+'" height="'+it.h+'"></span></button>');
  if(pair){GRID_DATA.delete(grid);grid.className="grid pair";grid.innerHTML=cards.join("");return}
  grid.classList.remove("pair");fillGrid(grid,v,cards)}
 function showGallery(id,type,scroll){const wi=WS.findIndex(w=>w.kinds.includes(id));if(wi<0)return;WS[wi].kind=id;WS[wi].sdType=type||SD_TYPES[0][0];renderWin(wi);if(scroll)goSection(WS[wi].id)}
@@ -550,7 +551,7 @@ WS.forEach((_,i)=>renderWin(i));
 const lb=$("lb"),lbImg=$("lbImg");
 function loadLb(i){const n=view.length;lbIndex=((i%n)+n)%n;const it=view[lbIndex];
  $("lbTitle").textContent=it.t;$("lbCount").textContent=(lbIndex+1)+" / "+n;$("lbSelect").value=String(lbIndex);
- lbImg.src="assets/full/"+it.f+"."+(it.ext||"webp");lbImg.alt=it.t;
+ lbImg.src=it.src||("assets/full/"+it.f+"."+(it.ext||"webp"));lbImg.alt=it.t;
  const multi=n>1;$("lbPrev").hidden=!multi;$("lbNext").hidden=!multi;
  if(multi){const p=view[(lbIndex-1+n)%n].t,q=view[(lbIndex+1)%n].t;$("lbPrevTip").textContent="‹ "+p;$("lbNextTip").textContent=q+" ›";$("lbPrev").setAttribute("aria-label","이전: "+p);$("lbNext").setAttribute("aria-label","다음: "+q)}}
 function openLb(i){$("lbSelect").innerHTML=view.map((it,k)=>'<option value="'+k+'">'+esc(it.t)+'</option>').join("");$("lbSelect").hidden=view.length<2;lb.showModal();loadLb(i)}
@@ -615,6 +616,11 @@ function spy(){let cur=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().t
 addEventListener("scroll",spy,{passive:true});addEventListener("resize",spy);spy()})();
 </script>
 <script>(()=>{let done=false;const go=d=>{if(done)return;done=true;window.GALLERY_DATA=d;const s=document.createElement("script");s.textContent=document.getElementById("mainJs").textContent;document.body.appendChild(s);dispatchEvent(new Event("main-ready"))};
+const pv=new URLSearchParams(location.search);
+if(pv.get("preview")&&window.parent!==window){document.documentElement.dataset.preview="1";   /* 샘플 관리 페이지의 미리보기 */
+ addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.type!=="gallery-preview")return;go(e.data.data);
+  const k=pv.get("kind"),t=pv.get("type");setTimeout(()=>{try{showGallery(k,t||undefined);const w=document.querySelector(".gwin[id] .tab.active, .gwin[id] .grid");const box=[...document.querySelectorAll(".gwin")].find(x=>x.querySelector('.tab[data-g="'+k+'"]')||WS.find(w=>w.id===x.id&&w.kinds.includes(k)));const tg=box||document.getElementById("gallery");scrollTo({top:tg.getBoundingClientRect().top+scrollY-70,behavior:"instant"})}catch(_){}},60)});
+ parent.postMessage({type:"preview-ready"},location.origin);return}
 setTimeout(()=>go(null),3000);fetch("gallery.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(go).catch(()=>go(null))})();</script>
 <script>(()=>{if(!SHOW_COUNTS)return;document.getElementById("stats").hidden=false;
 const day=86400000,[by,bm,bd]=COUNT_DATE.split("-").map(Number),base=Date.UTC(by,bm-1,bd),step=AUTO_DAYS>0?AUTO_DAYS*day:0;
