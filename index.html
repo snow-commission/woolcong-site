@@ -26,6 +26,19 @@ main{max-width:1000px;margin:auto;padding:0 20px}
 .status{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:999px;padding:8px 20px;background:#fff;font-size:17px;font-weight:650;color:#7a5d70;margin-top:20px}
 .status:before{content:"";width:8px;height:8px;border-radius:50%;background:#c9b3c0}
 .status.open{border-color:#bfe6cc;color:#2f7a4a}
+.status.wait{border-color:#f6d6a8;color:#a8641c}
+.status.wait:before{background:#f59e0b}
+.slots{margin:14px auto 0;max-width:420px}
+.slot-row{display:inline-flex;align-items:center;gap:12px;padding:9px 16px;border-radius:16px;background:#fff;border:1.5px solid var(--line)}
+.slot-label{font-size:14.5px;font-weight:800;color:var(--ink)}
+.slot-dots{display:inline-flex;gap:6px}
+.slot-dots i{width:22px;height:22px;border-radius:7px;border:2px dashed #e9b3c8;background:#fff}
+.slot-dots i.on{border:2px solid var(--pink);background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.slot-left{font-size:14px;font-weight:700;color:var(--muted)}
+.slot-left b{color:var(--pink-d);font-size:16px;margin-right:1px}
+.slots.full .slot-left{color:var(--rose-d)}
+.slot-note{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6}
+.slots.full .slot-note{color:var(--rose-d);font-weight:700}
 .status.open:before{background:#22c55e;animation:pulse 1.8s ease-out infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #22c55e80}70%{box-shadow:0 0 0 8px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
 .stats{display:flex;justify-content:center;gap:12px;margin:26px auto 0;flex-wrap:wrap}
@@ -308,6 +321,7 @@ html[data-embed] .hero{padding-top:44px}
  <h1 id="artistName">Wool<span class="nm-pk">cong</span></h1>
  <div class="handle" id="artistHandle">@Woolcong0</div>
  <div class="status" id="commissionStatus">커미션 접수중</div>
+ <div class="slots" id="slotBox" hidden></div>
  <script>
 /* ===== 커미션 상태 설정 =====
    예약을 받을 때      → 바로 아래 줄 끝을 true  로 (초록불 + 접수중 문구)
@@ -327,7 +341,30 @@ const THIS_YEAR_COUNT = 0;         // 올해 작업 (건)
 const TOTAL_COUNT = 0;             // 지금까지 함께한 분 (명)
 const COUNT_DATE = "2026-12-07";   // 위 숫자를 적은 날짜 (연-월-일)
 const AUTO_DAYS = 10;              // 며칠마다 1씩 늘릴지
-(()=>{const el=document.getElementById("commissionStatus");el.textContent=RESERVATION_OPEN?OPEN_TEXT:CLOSED_TEXT;el.classList.toggle("open",RESERVATION_OPEN)})();
+/* ===== 예약 슬롯 설정 =====
+   찬 자리 수는 관리 페이지(admin.html)에서 + / − 버튼으로 바꿔요. 여기 숫자를 고칠 필요 없어요.
+   관리 페이지 숫자를 못 불러오면 슬롯 칸만 잠깐 숨겨져요.
+   SLOT_COUNTER 를 "" 로 비우면 관리 페이지 대신 아래 SLOTS_USED 숫자를 그대로 써요.
+   슬롯 표시를 안 쓰려면 SHOW_SLOTS 를 false 로.
+*/
+const SHOW_SLOTS = true;
+const SLOTS_TOTAL = 4;
+const SLOTS_USED = 0;
+const SLOT_COUNTER = "https://abacus.jasoncameron.dev/get/snow-commission/woolcong-slots";
+const SLOT_NOTE = "슬롯 모두 마감 시, 문의는 가능하나 평균 마감일보다 늦어질 수 있어요! 예약도 가능합니다.";
+function renderSlots(n){const el=document.getElementById("commissionStatus"),box=document.getElementById("slotBox");
+ const used=Math.max(0,Math.min(SLOTS_TOTAL,Math.round(+n)||0)),full=SHOW_SLOTS&&used>=SLOTS_TOTAL;
+ el.textContent=!RESERVATION_OPEN?CLOSED_TEXT:full?"슬롯 마감 · 예약 가능":OPEN_TEXT;
+ el.classList.toggle("open",RESERVATION_OPEN&&!full);el.classList.toggle("wait",RESERVATION_OPEN&&full);
+ if(!SHOW_SLOTS||!RESERVATION_OPEN)return;
+ box.hidden=false;box.classList.toggle("full",full);
+ box.innerHTML='<div class="slot-row"><span class="slot-label">예약 슬롯</span><span class="slot-dots">'+Array.from({length:SLOTS_TOTAL},(_,i)=>'<i class="'+(i<used?"on":"")+'"></i>').join("")+'</span><span class="slot-left">'+(full?"모두 마감":"<b>"+(SLOTS_TOTAL-used)+"</b>자리 남음")+'</span></div><p class="slot-note">'+SLOT_NOTE+'</p>'}
+if(SHOW_SLOTS&&RESERVATION_OPEN&&SLOT_COUNTER){
+ const el=document.getElementById("commissionStatus");el.textContent=OPEN_TEXT;el.classList.add("open");
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);
+ fetch(SLOT_COUNTER,{cache:"no-store",signal:ctl.signal}).then(r=>r.ok?r.json():null)
+  .then(d=>{if(d&&typeof d.value==="number")renderSlots(d.value)}).catch(()=>{}).finally(()=>clearTimeout(t));   // 못 불러오면 슬롯 칸은 숨기고 '접수중'만 보여요
+}else renderSlots(SLOTS_USED);
  </script>
  <div class="stats" id="stats" hidden>
   <div class="stat"><span id="annualYear">올해 작업</span><strong id="annualCount">0</strong><b>건</b></div>
