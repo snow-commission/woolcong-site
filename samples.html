@@ -76,6 +76,7 @@ input,select{font:inherit}
  <!-- 토큰 입력 -->
  <div id="setup" class="setup" hidden>
   <p>처음 한 번만 <b>GitHub 토큰</b>을 넣어 주세요. 이 기기 브라우저에만 저장돼요.</p>
+  <p><b>토큰을 전달받으셨다면</b> 바로 아래 칸에 붙여 넣기만 하면 돼요. 직접 만들 때만 아래 순서를 따라 주세요.</p>
   <ol>
    <li><a id="tokLink" target="_blank" rel="noopener">여기를 눌러 토큰 만들기 화면</a>을 열어요. (이름·조직·권한은 미리 채워져 있어요)</li>
    <li><b>Repository access</b> 에서 <b>Only select repositories → woolcong-site</b> 를 골라요.</li>
@@ -94,7 +95,7 @@ input,select{font:inherit}
   <div class="drop" id="drop" tabindex="0" role="button">+ 그림 추가 (끌어다 놓거나 눌러서 고르기)<small>JPG · PNG · WEBP · GIF / 여러 장 한 번에 가능 · 크기는 자동으로 줄여요</small></div>
   <input type="file" id="file" accept="image/*" multiple hidden>
   <div class="links">
-   <a href="./" target="_blank" rel="noopener">사이트 보기 ↗</a>
+   <span><a href="./" target="_blank" rel="noopener">사이트 보기 ↗</a> · <a href="admin.html">슬롯 관리 →</a></span>
    <button class="linkbtn" id="logout" type="button">이 기기에서 토큰 지우기</button>
   </div>
  </div>
