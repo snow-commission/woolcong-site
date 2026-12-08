@@ -546,7 +546,7 @@ function renderWin(wi){const w=WS[wi],el=$(w.id),g=GBY(w.kind);
  const v=w.view,grid=el.querySelector(".grid");
  const cards=v.map((it,i)=>'<button class="card'+(isWide(it)?' wide':isTall(it)?' tall':'')+'" data-i="'+i+'" aria-label="'+esc(it.t)+' 크게 보기"><span class="ph" style="aspect-ratio:'+it.w+'/'+it.h+'"><img src="'+(it.src||'assets/thumb/'+it.f+'.'+(it.ext||'webp'))+'" alt="'+esc(it.t)+'" loading="lazy" width="'+it.w+'" height="'+it.h+'"></span></button>');
  if(pair){GRID_DATA.delete(grid);grid.className="grid pair";grid.innerHTML=cards.join("");return}
- if(w.kind==="asset"){GRID_DATA.delete(grid);grid.className="grid single";grid.innerHTML=cards.join("");return}   // LD 에셋: 세로로 한 장씩 크게
+ if(w.kind==="asset"){GRID_DATA.delete(grid);grid.className="grid single";grid.innerHTML=cards.map(c=>c.replace('src="assets/thumb/','src="assets/full/')).join("");return}   // 크게 보여서 원본 화질 그림 사용   // LD 에셋: 세로로 한 장씩 크게
  grid.classList.remove("pair","single");fillGrid(grid,v,cards)}
 function showGallery(id,type,scroll){const wi=WS.findIndex(w=>w.kinds.includes(id));if(wi<0)return;WS[wi].kind=id;WS[wi].sdType=type||SD_TYPES[0][0];renderWin(wi);if(scroll)goSection(WS[wi].id)}
 $("galWins").addEventListener("click",e=>{const box=e.target.closest(".gwin");if(!box)return;const wi=+box.dataset.w,w=WS[wi];
