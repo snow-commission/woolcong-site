@@ -74,10 +74,9 @@ button:disabled{opacity:.4;cursor:default;transform:none!important}
   <p>처음 설정할 때 받은 <b>관리 키</b>를 넣어 주세요. 한 번 넣으면 이 기기(브라우저)에서는 다시 안 물어봐요.</p>
   <input id="keyInput" type="text" autocomplete="off" spellcheck="false" placeholder="관리 키">
   <div class="row"><button class="mid" id="saveKey" type="button">저장하고 시작</button></div>
-  <div class="or">처음 한 번만</div>
-  <p>아직 관리 키가 없다면 아래 버튼으로 만들어요. <b>딱 한 번만</b> 누르면 돼요.</p>
-  <div class="row"><button class="mid ghost" id="create" type="button">처음 설정하기</button></div>
   <p class="msg" id="msg2"></p>
+  <div id="createBox" hidden><div class="or">처음 한 번만</div>
+  <div class="row"><button class="mid ghost" id="create" type="button">처음 설정하기</button></div></div>
  </div>
 
  <div id="newKey" class="keybox" hidden>
@@ -157,6 +156,7 @@ $("copyKey").onclick = async () => {
  try{ await navigator.clipboard.writeText(t); $("copyKey").textContent = "복사했어요!" }
  catch(e){ const s = getSelection(), rg = document.createRange(); rg.selectNodeContents($("keyText")); s.removeAllRanges(); s.addRange(rg); $("copyKey").textContent = "선택된 키를 직접 복사해 주세요" }
 };
+if (new URLSearchParams(location.search).has("setup")) $("createBox").hidden = false;   // 처음 설정은 주소 끝에 ?setup 을 붙였을 때만 보여요
 draw(); show();
 </script>
 </body>
