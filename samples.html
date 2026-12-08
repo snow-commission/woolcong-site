@@ -110,7 +110,7 @@ input,select{font:inherit}
   <span class="seg" id="pvSeg"><button type="button" data-m="pc" class="on">PC</button><button type="button" data-m="m">휴대폰</button></span>
  </div>
  <div class="pv-box" id="pvBox"><iframe id="pvFrame" title="미리보기"></iframe></div>
- <p class="pv-note">저장 전 모습이에요. 실제 사이트에는 <b>저장</b>해야 반영돼요.</p>
+ <p class="pv-note">그림을 <b>끌어다 놓으면</b> 순서가 바뀌어요. 저장 전 모습이에요. 실제 사이트에는 <b>저장</b>해야 반영돼요.</p>
 </div>
 </div>
 
@@ -317,11 +317,20 @@ function refreshPreview() {
   if (!G) return;
   $("pvType").hidden = cur !== "sd";
   clearTimeout(pvTimer);
-  pvTimer = setTimeout(() => { fitPreview(); $("pvFrame").src = "./?preview=1&kind=" + encodeURIComponent(cur) + (cur === "sd" ? "&type=" + encodeURIComponent($("pvType").value) : "") + "&r=" + Date.now() }, 300);
+  pvTimer = setTimeout(() => { fitPreview(); $("pvFrame").src = "./?preview=1&kind=" + encodeURIComponent(cur) + (cur === "sd" ? "&type=" + encodeURIComponent($("pvType").value) : "") + (pvY !== null ? "&y=" + pvY : "") + "&r=" + Date.now(); pvY = null }, 300);
 }
+let pvY = null;
 addEventListener("message", e => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== "preview-ready" || e.source !== $("pvFrame").contentWindow) return;
-  e.source.postMessage({ type: "gallery-preview", data: pvData() }, location.origin);
+  if (e.origin !== location.origin || !e.data || e.source !== $("pvFrame").contentWindow) return;
+  if (e.data.type === "preview-ready") e.source.postMessage({ type: "gallery-preview", data: pvData() }, location.origin);
+  if (e.data.type === "reorder" && !busy) {        // 미리보기에서 끌어서 놓은 순서를 목록에 반영
+    const g = G.find(x => x.id === e.data.kind); if (!g) return;
+    const a = g.items, from = a.findIndex(x => x.f === e.data.from), to0 = a.findIndex(x => x.f === e.data.to);
+    if (from < 0 || to0 < 0) return;
+    const [it] = a.splice(from, 1), to = a.findIndex(x => x.f === e.data.to);
+    a.splice(from < to0 ? to + 1 : to, 0, it);
+    pvY = e.data.y; cur = g.id; draw();
+  }
 });
 $("pvSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; pvMode = b.dataset.m; $("pvSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); refreshPreview() };
 $("pvType").onchange = refreshPreview;

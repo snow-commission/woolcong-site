@@ -311,6 +311,9 @@ html[data-embed] .hero{padding-top:44px}
 
 @media(max-width:640px){.gwin .tabs{gap:2px;padding:4px}.gwin .tab{flex:1 1 0;padding:8px 4px;font-size:13.5px;white-space:nowrap;min-width:0}.gwin .tab em{display:none}}
 html[data-preview] .float-nav{display:none!important}
+html[data-preview] #galWins .card{cursor:grab}
+html[data-preview] .card.pv-dragging{opacity:.35}
+html[data-preview] .card.pv-over{outline:3px dashed var(--pink);outline-offset:3px}
 </style>
 <script>(()=>{const q=new URLSearchParams(location.search),e=q.get("embed");if(e)document.documentElement.dataset.embed=e})();</script>
 </head><body>
@@ -619,7 +622,15 @@ addEventListener("scroll",spy,{passive:true});addEventListener("resize",spy);spy
 const pv=new URLSearchParams(location.search);
 if(pv.get("preview")&&window.parent!==window){document.documentElement.dataset.preview="1";   /* 샘플 관리 페이지의 미리보기 */
  addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.type!=="gallery-preview")return;go(e.data.data);
-  const k=pv.get("kind"),t=pv.get("type");setTimeout(()=>{try{showGallery(k,t||undefined);const w=document.querySelector(".gwin[id] .tab.active, .gwin[id] .grid");const box=[...document.querySelectorAll(".gwin")].find(x=>x.querySelector('.tab[data-g="'+k+'"]')||WS.find(w=>w.id===x.id&&w.kinds.includes(k)));const tg=box||document.getElementById("gallery");scrollTo({top:tg.getBoundingClientRect().top+scrollY-70,behavior:"instant"})}catch(_){}},60)});
+  const k=pv.get("kind"),t=pv.get("type");setTimeout(()=>{try{showGallery(k,t||undefined);const w=document.querySelector(".gwin[id] .tab.active, .gwin[id] .grid");const box=[...document.querySelectorAll(".gwin")].find(x=>x.querySelector('.tab[data-g="'+k+'"]')||WS.find(w=>w.id===x.id&&w.kinds.includes(k)));const tg=box||document.getElementById("gallery"),y=pv.get("y");scrollTo({top:y!==null?+y:tg.getBoundingClientRect().top+scrollY-70,behavior:"instant"})}catch(_){}},60)});
+ /* 미리보기에서 그림을 끌어서 순서 바꾸기 */
+ let drag=null;
+ new MutationObserver(()=>document.querySelectorAll("#galWins .card").forEach(c=>{c.draggable=true})).observe(document.documentElement,{childList:true,subtree:true});
+ addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest("#galWins .card");if(!c)return;const box=c.closest(".gwin");drag={win:box.id,i:+c.dataset.i};c.classList.add("pv-dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","x")}catch(_){}});
+ addEventListener("dragend",()=>{document.querySelectorAll(".pv-dragging,.pv-over").forEach(x=>x.classList.remove("pv-dragging","pv-over"));drag=null});
+ addEventListener("dragover",e=>{if(!drag)return;const c=e.target.closest&&e.target.closest("#galWins .card");if(!c||c.closest(".gwin").id!==drag.win)return;e.preventDefault();document.querySelectorAll(".pv-over").forEach(x=>{if(x!==c)x.classList.remove("pv-over")});c.classList.add("pv-over")});
+ addEventListener("drop",e=>{if(!drag)return;const c=e.target.closest&&e.target.closest("#galWins .card");if(!c||c.closest(".gwin").id!==drag.win)return;e.preventDefault();const w=WS.find(x=>x.id===drag.win),j=+c.dataset.i;
+  if(j!==drag.i)parent.postMessage({type:"reorder",kind:w.kind,from:w.view[drag.i].f,to:w.view[j].f,y:Math.round(scrollY)},location.origin)});
  parent.postMessage({type:"preview-ready"},location.origin);return}
 setTimeout(()=>go(null),3000);fetch("gallery.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(go).catch(()=>go(null))})();</script>
 <script>(()=>{if(!SHOW_COUNTS)return;document.getElementById("stats").hidden=false;
