@@ -161,7 +161,7 @@
     return m;
   }
 
-  // PC 오른쪽 메뉴: 광고 배너 오른쪽에 두고, 창이 좁아서 자리가 없으면 화면 아래 가운데로 옮김
+  // PC 오른쪽 메뉴 자리 정하기: 사이트 오른쪽 → (광고가 겹치면 광고 오른쪽) → 사이트 왼쪽 → 그래도 없으면 화면 아래 가운데
   function placeMenu() {
     var menu = findMenu();
     if (!menu) return;
@@ -172,27 +172,36 @@
       document.body.appendChild(menu);
       if (menu.offsetWidth === 0) return;
     }
-    var w = menu.offsetWidth;
-    var ads = document.querySelectorAll('[class*="ad_banner"]'), ad = null;
+    var W = window.innerWidth, w = menu.offsetWidth, h = menu.offsetHeight;
+    if (W < 900) { menu.classList.add('momon-dock-bottom'); return; }
+    var bandTop = window.innerHeight / 2 - h / 2 - 10, bandBot = window.innerHeight / 2 + h / 2 + 10;
+    var blocks = [];                        // 메뉴가 겹치면 안 되는 것들 (사이트, 지금 화면에 보이는 광고)
+    var fr = frame ? frame.getBoundingClientRect() : null;
+    if (fr && fr.width) blocks.push(fr);
+    var ads = document.querySelectorAll('[class*="ad_banner"]'), adRight = null;
     for (var i = 0; i < ads.length; i++) {
       var r = ads[i].getBoundingClientRect();
-      if (r.width > 40 && r.height > 40 && r.left > window.innerWidth / 2) { if (!ad || r.right > ad.right) ad = r; }
+      if (r.width > 40 && r.height > 40 && r.left > W / 2 && r.bottom > bandTop && r.top < bandBot) { blocks.push(r); if (!adRight || r.right > adRight) adRight = r.right; }
     }
-    var left = ad ? ad.right + GAP : menu.getBoundingClientRect().left;
-    var narrow = window.innerWidth < 900 || left + w > window.innerWidth - 8;
-    if (frame) {                            // 메뉴가 소개글(사이트) 위를 덮으면 아래로
-      var fr = frame.getBoundingClientRect();
-      if (left < fr.right + 8 && left + w > fr.left) narrow = true;
+    function ok(l) {
+      if (l < 8 || l + w > W - 8) return false;
+      for (var k = 0; k < blocks.length; k++) if (l < blocks[k].right + 8 && l + w > blocks[k].left - 8) return false;
+      return true;
     }
-    if (narrow) { menu.classList.add('momon-dock-bottom'); return; }
-    menu.style.left = left + 'px';
-    menu.style.transform = 'translateY(-50%)';
+    var cands = [];
+    if (fr && fr.width) { cands.push(fr.right + GAP); if (adRight) cands.push(adRight + GAP); cands.push(fr.left - GAP - w); }
+    else { if (adRight) cands.push(adRight + GAP); cands.push(menu.getBoundingClientRect().left); }
+    for (var c = 0; c < cands.length; c++) if (ok(cands[c])) { menu.style.left = Math.round(cands[c]) + 'px'; menu.style.transform = 'translateY(-50%)'; return; }
+    menu.classList.add('momon-dock-bottom');
   }
+  var placeQueued = false;
+  function queuePlace() { if (placeQueued) return; placeQueued = true; requestAnimationFrame(function () { placeQueued = false; placeMenu(); }); }
 
   function init() {
     addStyle();
     placeMenu();
-    window.addEventListener('resize', placeMenu);
+    window.addEventListener('resize', queuePlace);
+    window.addEventListener('scroll', queuePlace, { passive: true });
     window.addEventListener('load', function () { placeMenu(); setTimeout(placeMenu, 1000); });
     frame = findFrame();
     if (!frame) return;
