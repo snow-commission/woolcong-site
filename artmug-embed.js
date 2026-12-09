@@ -63,7 +63,11 @@
 
   function goTo(name) {
     if (name === 'top') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (name === 'ask') {                   // 문의하기: 아트머그 '가격 옵션 / 작가에게 문의' 칸으로
+    if (name === 'ask') {                   // 문의하기: 아트머그 '작가에게 문의하기' 버튼을 대신 눌러서 그 자리에 문의 창 띄우기
+      var qb = null, cs = document.querySelectorAll('[onclick*="qna_write"], .sBtn1');
+      for (var q = 0; q < cs.length && !qb; q++) if (/작가에게\s*문의/.test(cs[q].textContent || '') || /qna_write/.test(cs[q].getAttribute('onclick') || '')) qb = cs[q];
+      if (qb) { try { qb.click(); return; } catch (e) {} }
+      // 버튼을 못 찾으면(모바일 등) 예전처럼 문의 칸으로 이동
       var box = document.getElementById('goodsOrder');
       if (!box) {
         var all = document.querySelectorAll('body *');
