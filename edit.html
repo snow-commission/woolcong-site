@@ -226,7 +226,7 @@ function drawPanel(){
   $("tabs").innerHTML=TABS.map(([k,l])=>'<button class="tab'+(k===tab?" on":"")+'" data-tab="'+k+'">'+l+'</button>').join("");
   let h="";
   if(tab==="basic"){
-    const st=D.status,sl=D.slots,k=D.counts;
+    const st=D.status,sl=D.slots;
     h+='<div class="sub" style="margin-top:0;padding-top:0;border:0"><h3>커미션 상태</h3></div><div class="togs">'+tog("status.open","커미션 접수 중")+'</div>';
     h+='<div class="g2"><div><small>접수 중일 때 문구</small><input class="t" data-text="status.openText" value="'+esc(st.openText)+'"></div><div><small>마감일 때 문구</small><input class="t" data-text="status.closedText" value="'+esc(st.closedText)+'"></div></div>';
     h+='<div class="sub"><h3>예약 슬롯</h3></div><p class="help"><b>+ / −</b> 를 눌러 찬 자리 수를 바꿔요. 다 차면 사이트에 "슬롯 마감 · 예약 가능"으로 보여요.</p>';
@@ -234,8 +234,6 @@ function drawPanel(){
     const tot=+sl.total||0,used=Math.min(tot,+sl.used||0),full=used>=tot;
     h+='<div class="slotctl"><button class="big" data-slotd="-1"'+(used<=0?" disabled":"")+' title="한 자리 비우기">−</button><div class="dots">'+Array.from({length:tot},(_,i)=>'<i class="'+(i<used?"on":"")+'"></i>').join("")+'</div><button class="big plus" data-slotd="1"'+(used>=tot?" disabled":"")+' title="한 자리 채우기">+</button><span class="st'+(full?" full":"")+'">'+(full?"모두 마감":(tot-used)+"자리 남음")+' · 찬 자리 '+used+' / '+tot+'</span></div>';
     h+='<div class="g2" style="margin-top:10px"><div><small>전체 자리 수</small><input class="t" type="number" min="1" max="12" data-num="slots.total" data-redraw value="'+tot+'"></div><div><small>슬롯 아래 안내 문구</small><input class="t" data-text="slots.note" value="'+esc(sl.note)+'"></div></div>';
-    h+='<div class="sub"><h3>작업 수 카드</h3></div><p class="help">켜면 상태 아래에 "올해 작업 ○건 · 지금까지 함께한 분 ○명" 카드가 보여요. <b>기준 날짜</b>부터 정한 날 수마다 두 숫자가 1씩 자동으로 늘어나요 (0이면 안 늘어나요).</p><div class="togs">'+tog("counts.show","작업 수 카드 보이기")+'</div>';
-    h+='<div class="g4"><div><small>올해 작업 (건)</small><input class="t" type="number" min="0" data-num="counts.year" value="'+(+k.year||0)+'"></div><div><small>함께한 분 (명)</small><input class="t" type="number" min="0" data-num="counts.total" value="'+(+k.total||0)+'"></div><div><small>기준 날짜</small><input class="t" type="date" data-text="counts.date" value="'+esc(k.date)+'"></div><div><small>며칠마다 +1</small><input class="t" type="number" min="0" data-num="counts.autoDays" value="'+(+k.autoDays||0)+'"></div></div>';
     h+='<div class="sub"><h3>작가 이름</h3></div><div class="g3"><div><small>이름</small><input class="t" data-text="artist.name" value="'+esc(D.artist.name)+'"></div><div><small>몇 번째 글자부터 분홍색 (0 = 전부)</small><input class="t" type="number" min="0" data-num="artist.pinkFrom" value="'+(+D.artist.pinkFrom||0)+'"></div><div><small>아이디 (출처 표기에도 쓰여요)</small><input class="t" data-text="artist.handle" value="'+esc(D.artist.handle)+'"></div></div>';
   }
   if(tab==="gallery"){
